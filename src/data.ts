@@ -61,7 +61,7 @@ export class Dataset {
 			const filename=name+'.json.gz';
 			const expected=PUBLIC_DATA_HASHES[filename];
 			if(!expected)throw new Error('Unknown public data asset');
-			const response=await requestUrl({url:`https://github.com/dnfto/custom-kanji-popup/releases/download/${PUBLIC_DATA_TAG}/${filename}`,throw:false});
+			const response=await requestUrl({url:`https://github.com/dnfto/obsidian-kanji-popup/releases/download/${PUBLIC_DATA_TAG}/${filename}`,throw:false});
 			if(response.status!==200)throw new Error('Data download failed: '+response.status);
 			bytes=response.arrayBuffer;
 			const digest=await crypto.subtle.digest('SHA-256',bytes);

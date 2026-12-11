@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- Update dictionary downloads and offline installation links to the renamed `dnfto/obsidian-kanji-popup` repository. Preserve the existing plugin ID, settings and local data.
+
 ## 1.2.1
 
 - Migrate stroke playback to CSS classes and normalized SVG path lengths; preserve drawing, repeat and stroke-number controls.

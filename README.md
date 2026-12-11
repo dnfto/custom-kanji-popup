@@ -10,7 +10,7 @@ An Obsidian plugin for studying Japanese kanji on desktop and mobile.
 
 ## Installation
 
-Download the [complete offline plugin ZIP](https://github.com/dnfto/custom-kanji-popup/releases/download/data-20261208/custom-kanji-popup-1.2.1.zip) from the public data release and extract its `custom-kanji-popup/` directory into the vault's `.obsidian/plugins/` folder, then enable Custom Kanji Popup. This includes the public dictionary for offline use.
+Download the [complete offline plugin ZIP](https://github.com/dnfto/obsidian-kanji-popup/releases/download/data-20261208/custom-kanji-popup-1.2.2.zip) from the public data release and extract its `custom-kanji-popup/` directory into the vault's `.obsidian/plugins/` folder, then enable Custom Kanji Popup. This includes the public dictionary for offline use.
 
 The standalone `main.js`, `manifest.json` and `styles.css` files also work: missing public dictionary shards are downloaded from this repository on demand and checksum-verified. Existing local personal data and practice settings are preserved by updates.
 
