@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1
+
+- Migrate stroke playback to CSS classes and normalized SVG path lengths; preserve drawing, repeat and stroke-number controls.
+- Use searchable declarative Obsidian settings and safe typed settings loading/snapshots.
+- Replace deprecated caret hit testing with standards-based caret positioning and geometric Range fallback for older WebKit.
+- Remove duplicate mobile height declarations and add automated Obsidian checks and attested core-only releases.
+- Keep the optional complete offline ZIP under the public data release, separate from the three Obsidian plugin files.
+
 ## 1.2.0
 
 - Provide a ready-to-use, openly licensed dictionary with on-demand downloads and complete offline packaging.

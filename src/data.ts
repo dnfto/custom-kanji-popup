@@ -28,7 +28,7 @@ export function relatedGroups(data: InfoDataset, ch: string): { component: strin
 }
 
 export function safeImagePaths(value: unknown): string[] {
-	const list=Array.isArray(value)?value:typeof value==='string'?[value]:[];
+	const list:unknown[]=Array.isArray(value)?value as unknown[]:typeof value==='string'?[value]:[];
 	return [...new Set(list.filter((p):p is string=>typeof p==='string'&&p.length>0&&p.length<=500&&
 		!p.startsWith('/')&&!/[\\:?#%\x00-\x1f]/.test(p)&&p.split('/').every(part=>part&&part!=='.'&&part!=='..')&&
 		/\.(?:png|jpe?g|webp|gif|avif)$/i.test(p)))];
@@ -36,6 +36,8 @@ export function safeImagePaths(value: unknown): string[] {
 export function preferredDatasetPath(dir:string,name:string,privateExists:boolean):string {
 	return privateExists?`${dir}/dataset/${name}.json.gz`:`${dir}/public-data/${PUBLIC_DATA_TAG}/${name}.json.gz`;
 }
+
+function isObject(value:unknown):value is Record<string,unknown>{return !!value&&typeof value==='object'&&!Array.isArray(value);}
 
 export class Dataset {
 	private infoPromise?: Promise<InfoDataset>;
@@ -77,7 +79,8 @@ export class Dataset {
 		if (!stream) throw new Error('Cannot read dataset');
 		const raw = await new Response(stream.pipeThrough(new DecompressionStream('gzip'))).text();
 		if (this.stopped) throw new Error('Plugin unloaded');
-		const data=JSON.parse(raw);
+		const data:unknown=JSON.parse(raw);
+		if(!isObject(data))throw new Error('Invalid dataset');
 		if(name==='info')data.kind=isPrivate?'private':'public';
 		return data as T;
 	}
@@ -87,8 +90,8 @@ export class Dataset {
 			const file=`${this.plugin.manifest.dir}/image-overrides.json`;
 			try{
 				if(!await adapter.exists(file))return {};
-				const value=JSON.parse(await adapter.read(file));
-				return value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+				const value:unknown=JSON.parse(await adapter.read(file));
+				return isObject(value)?value:{};
 			}catch(error){console.warn('Custom Kanji Popup: could not read image overrides',error);return {};}
 		})();
 	}

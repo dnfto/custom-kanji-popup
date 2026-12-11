@@ -7,7 +7,6 @@ const NS='http://www.w3.org/2000/svg';
 export class PracticeBoard {
 	private svg:SVGSVGElement;
 	private paths:SVGPathElement[]=[];
-	private numbers:SVGTextElement[]=[];
 	private canvas:HTMLCanvasElement;
 	private ctx:CanvasRenderingContext2D|null;
 	private drawings:PenStroke[];
@@ -32,7 +31,7 @@ export class PracticeBoard {
 		if(diagram?.paths.length){
 			for(const d of diagram.paths){
 				const p=root.ownerDocument.createElementNS(NS,'path');
-				p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');p.setAttribute('stroke-width','3');
+				p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');p.setAttribute('stroke-width','3');p.setAttribute('pathLength','1');
 				this.svg.appendChild(p);this.paths.push(p);
 			}
 			for(const n of diagram.numbers){
@@ -41,7 +40,7 @@ export class PracticeBoard {
 				// KanjiVG uses numeric matrix/translate transforms. Only copy these
 				// harmless geometry attributes, never arbitrary SVG/HTML.
 				if(/^(?:matrix|translate)\([\d., +\-eE]+\)$/.test(n.transform))text.setAttribute('transform',n.transform);
-				text.setAttribute('class','ckp-stroke-number');this.svg.appendChild(text);this.numbers.push(text);
+				text.setAttribute('class','ckp-stroke-number');this.svg.appendChild(text);
 			}
 		}else{
 			const glyph=root.ownerDocument.createElementNS(NS,'text');
@@ -63,7 +62,7 @@ export class PracticeBoard {
 		const repeat=buttons.createEl('button',{text:this.t('repeat'),attr:{type:'button'}});
 		const clear=buttons.createEl('button',{text:this.t('clear'),attr:{type:'button'}});
 		const undo=buttons.createEl('button',{text:this.t('undo'),attr:{type:'button'}});
-		const update=()=>{nums.setAttribute('aria-pressed',String(this.prefs.numbers));repeat.setAttribute('aria-pressed',String(this.prefs.repeat));this.numbers.forEach(n=>n.style.display=this.prefs.numbers?'':'none');};
+		const update=()=>{nums.setAttribute('aria-pressed',String(this.prefs.numbers));repeat.setAttribute('aria-pressed',String(this.prefs.repeat));this.svg.classList.toggle('ckp-hide-stroke-numbers',!this.prefs.numbers);};
 		nums.addEventListener('click',()=>{this.prefs.numbers=!this.prefs.numbers;update();this.savePrefs();});
 		repeat.addEventListener('click',()=>{this.prefs.repeat=!this.prefs.repeat;update();this.savePrefs();});
 		clear.addEventListener('click',()=>{this.drawings=[];this.current=undefined;this.redraw();this.save(this.drawings);});
@@ -99,23 +98,25 @@ export class PracticeBoard {
 	}
 	private togglePlay(){
 		if(this.running){this.running=false;this.paused=true;this.win.clearTimeout(this.timer);this.stopPlay!.setText(this.t('resume'));return;}
-		if(!this.paused){this.step=0;this.paths.forEach(p=>{p.classList.remove('ckp-stroke-active');p.style.removeProperty('stroke-dasharray');p.style.removeProperty('stroke-dashoffset');});}
+		if(!this.paused){this.step=0;this.resetAnimation();}
 		this.running=true;this.paused=false;this.stopPlay!.setText(this.t('pause'));this.advance();
+	}
+	private resetAnimation(){
+		for(const path of this.paths)path.classList.remove('ckp-stroke-ready','ckp-stroke-active');
 	}
 	private advance(){
 		if(this.closed||!this.running)return;
 		if(this.step>=this.paths.length){
-			if(this.prefs.repeat){this.timer=this.win.setTimeout(()=>{this.step=0;this.paths.forEach(p=>p.classList.remove('ckp-stroke-active'));this.advance();},600);}
+			if(this.prefs.repeat){this.timer=this.win.setTimeout(()=>{this.step=0;this.resetAnimation();this.advance();},600);}
 			else{this.running=false;this.stopPlay!.setText(this.t('replay'));}
 			return;
 		}
 		const path=this.paths[this.step++];
-		let length=0;try{length=path.getTotalLength();}catch{}
-		path.style.transition='none';path.style.strokeDasharray=String(length);path.style.strokeDashoffset=String(length);
-		path.classList.add('ckp-stroke-active');
-		path.getBoundingClientRect(); // flush before animation
 		const duration=650-this.prefs.speed*50;
-		path.style.transition=`stroke-dashoffset ${duration}ms linear`;path.style.strokeDashoffset='0';
+		path.setCssProps({'--ckp-stroke-duration':`${duration}ms`});
+		path.classList.add('ckp-stroke-ready');
+		path.getBoundingClientRect(); // flush the initial dash offset before transition
+		path.classList.add('ckp-stroke-active');
 		this.timer=this.win.setTimeout(()=>this.advance(),duration+80);
 	}
 	destroy(){this.closed=true;this.running=false;this.win.clearTimeout(this.timer);this.canvas.removeEventListener('pointerdown',this.down);this.canvas.removeEventListener('pointermove',this.move);this.canvas.removeEventListener('pointerup',this.up);this.canvas.removeEventListener('pointercancel',this.up);this.canvas.removeEventListener('lostpointercapture',this.up);}

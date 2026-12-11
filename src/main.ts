@@ -1,14 +1,13 @@
-import { Modal, Notice, Plugin, PluginSettingTab, Setting, setIcon, getLanguage, type Command } from 'obsidian';
+import { Modal, Notice, Plugin, PluginSettingTab, setIcon, getLanguage, type Command, type SettingDefinitionItem } from 'obsidian';
 import { Dataset, componentCharacters, isKanji, relatedGroups, vocabularyFor, type InfoDataset, type KanjiInfo, type VocabShard, type Example, type Vocabulary } from './data';
-import { LongPress, HOLD_MS } from './gesture';
+import { LongPress } from './gesture';
 import { alignKanjiReading } from './readingAlignment';
-import { resolveLanguage, translator, translatePos, type LanguagePreference, type Key } from './i18n';
-import { PracticeBoard, type PenStroke, type PracticePrefs } from './practice';
+import { resolveLanguage, translator, translatePos, type Key } from './i18n';
+import { PracticeBoard, type PenStroke } from './practice';
+import { defaultSettings, normalizeSettings, copySettings, isLanguagePreference, type Settings } from './settings';
 
 type Tab='write'|'components'|'vocab';
 type History={ch:string;tab:Tab;query:string;visible:number};
-type Settings=PracticePrefs&{language:LanguagePreference;hold:number; drawings:Record<string,PenStroke[]>};
-const DEFAULT:Settings={language:'auto',hold:HOLD_MS,speed:5,width:4,numbers:true,repeat:false,drawings:{}};
 const PAGE=12;
 
 class KanjiPopup extends Modal {
@@ -62,7 +61,7 @@ class KanjiPopup extends Modal {
 		}
 		this.panel.empty();this.panel.scrollTop=0;const loading=this.panel.createDiv({cls:'ckp-empty',text:this.t('infoLoading')});
 		try{this.info??=await this.plugin.dataset.info();}
-		catch(error){if(this.alive(id))loading.setText(this.t('infoError'));return;}
+		catch{if(this.alive(id))loading.setText(this.t('infoError'));return;}
 		if(!this.alive(id))return;
 		const info=this.info.characters[ch];
 		meaning.setText(this.kanjiMeaning(info)||info?.korean||this.t('noMeaning'));
@@ -224,32 +223,53 @@ class KanjiPopup extends Modal {
 
 class PopupSettings extends PluginSettingTab {
 	constructor(private plugin:KanjiPopupPlugin){super(plugin.app,plugin);}
-	display(){this.containerEl.empty();
+	getSettingDefinitions():SettingDefinitionItem[]{
 		const t=this.plugin.t.bind(this.plugin);
-		this.containerEl.createEl('p',{text:t('help')});
-		new Setting(this.containerEl).setName(t('language')).setDesc(t('languageDesc')).addDropdown(d=>d
-			.addOption('auto',t('autoLanguage')).addOption('ko','한국어').addOption('en','English').addOption('ja','日本語')
-			.setValue(this.plugin.settings.language).onChange(value=>{
-				this.plugin.settings.language=value as LanguagePreference;this.plugin.languageChanged();this.display();
-			}));
-		new Setting(this.containerEl).setName(t('hold')).setDesc(t('holdDesc'))
-			.addSlider(s=>s.setLimits(350,800,25).setValue(this.plugin.settings.hold).setDynamicTooltip().onChange(v=>{this.plugin.settings.hold=v;this.plugin.scheduleSave();}));
-		new Setting(this.containerEl).setName(t('showNumbers')).addToggle(t=>t.setValue(this.plugin.settings.numbers).onChange(v=>{this.plugin.settings.numbers=v;this.plugin.scheduleSave();}));
-		new Setting(this.containerEl).setName(t('repeatPlayback')).addToggle(t=>t.setValue(this.plugin.settings.repeat).onChange(v=>{this.plugin.settings.repeat=v;this.plugin.scheduleSave();}));
-		new Setting(this.containerEl).setName(t('sources')).setDesc(t('sourceDesc')).setHeading();
-		const links=this.containerEl.createDiv({cls:'ckp-source-links'});
+		const sources=this.containerEl.ownerDocument.createDocumentFragment();
+		sources.append(t('sourceDesc'));
 		for(const [name,url] of [
 			['JMdict / KANJIDIC2 / KRADFILE · EDRDG (CC BY-SA 4.0)','https://www.edrdg.org/edrdg/licence.html'],
 			['KanjiVG · Ulrich Apel (CC BY-SA 3.0)','https://kanjivg.tagaini.net/'],
 			['Korean Wiktionary (CC BY-SA 4.0)','https://ko.wiktionary.org/'],
 			['Tanaka Corpus / Tatoeba (CC BY)','https://www.edrdg.org/wiki/Tanaka_Corpus.html']
-		])links.createEl('div').createEl('a',{text:name,href:url,attr:{target:'_blank',rel:'noopener noreferrer'}});
-
+		]){
+			const row=this.containerEl.ownerDocument.createElement('div');
+			row.createEl('a',{text:name,href:url,attr:{target:'_blank',rel:'noopener noreferrer'}});
+			sources.append(row);
+		}
+		return [
+			{name:t('info'),desc:t('help')},
+			{
+				name:t('language'),desc:t('languageDesc'),
+				render:setting=>{setting.addDropdown(d=>d.addOption('auto',t('autoLanguage'))
+					.addOption('ko','한국어').addOption('en','English').addOption('ja','日本語')
+					.setValue(this.plugin.settings.language).onChange(value=>{
+						if(!isLanguagePreference(value))return;
+						this.plugin.settings.language=value;this.plugin.languageChanged();this.update();
+					}));}
+			},
+			{
+				name:t('hold'),desc:t('holdDesc'),
+				render:setting=>{setting.addSlider(s=>s.setLimits(350,800,25).setValue(this.plugin.settings.hold)
+					.onChange(v=>{this.plugin.settings.hold=v;this.plugin.scheduleSave();}));}
+			},
+			{
+				name:t('showNumbers'),
+				render:setting=>{setting.addToggle(toggle=>toggle.setValue(this.plugin.settings.numbers)
+					.onChange(v=>{this.plugin.settings.numbers=v;this.plugin.scheduleSave();}));}
+			},
+			{
+				name:t('repeatPlayback'),
+				render:setting=>{setting.addToggle(toggle=>toggle.setValue(this.plugin.settings.repeat)
+					.onChange(v=>{this.plugin.settings.repeat=v;this.plugin.scheduleSave();}));}
+			},
+			{name:t('sources'),desc:sources},
+		];
 	}
 }
 
 export default class KanjiPopupPlugin extends Plugin {
-	settings:Settings={...DEFAULT,drawings:{}};
+	settings:Settings=defaultSettings();
 	dataset!:Dataset;
 	private modal?:KanjiPopup;
 	private gestures=new Map<Document,LongPress>();
@@ -260,12 +280,8 @@ export default class KanjiPopupPlugin extends Plugin {
 	t(key:Key,params?:Record<string,string|number>){return translator(this.language)(key,params);}
 	languageChanged(){if(this.command)this.command.name=this.t('command');this.modal?.close();this.scheduleSave();}
 	async onload(){
-		const saved=await this.loadData().catch(()=>null);
-		this.settings={...DEFAULT,...(saved&&typeof saved==='object'?saved:{}),drawings:saved?.drawings??{}};
-		if(!['auto','ko','en','ja'].includes(this.settings.language))this.settings.language='auto';
-		this.settings.hold=Math.max(350,Math.min(800,Number(this.settings.hold)||HOLD_MS));
-		this.settings.speed=Math.max(1,Math.min(10,Number(this.settings.speed)||5));
-		this.settings.width=Math.max(1,Math.min(10,Number(this.settings.width)||4));
+		const saved:unknown=await this.loadData().catch(()=>null);
+		this.settings=normalizeSettings(saved);
 		this.dataset=new Dataset(this);this.attach(document);
 		this.registerEvent(this.app.workspace.on('window-open',win=>this.attach(win.doc)));
 		this.registerEvent(this.app.workspace.on('window-close',win=>{this.gestures.get(win.doc)?.destroy();this.gestures.delete(win.doc);}));
@@ -285,6 +301,6 @@ export default class KanjiPopupPlugin extends Plugin {
 		this.scheduleSave();
 	}
 	scheduleSave(){if(this.saveTimer!==undefined)window.clearTimeout(this.saveTimer);this.saveTimer=window.setTimeout(()=>{this.saveTimer=undefined;this.flushSave();},300);}
-	private flushSave(){const snapshot=JSON.parse(JSON.stringify(this.settings));this.saveTail=this.saveTail.then(()=>this.saveData(snapshot)).catch(error=>{console.warn('Custom Kanji Popup: settings save failed',error);});}
+	private flushSave(){const snapshot=copySettings(this.settings);this.saveTail=this.saveTail.then(()=>this.saveData(snapshot)).catch(error=>{console.warn('Custom Kanji Popup: settings save failed',error);});}
 	onunload(){this.modal?.close();this.dataset?.destroy();for(const gesture of this.gestures.values())gesture.destroy();this.gestures.clear();if(this.saveTimer!==undefined){window.clearTimeout(this.saveTimer);this.flushSave();}}
 }

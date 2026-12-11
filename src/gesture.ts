@@ -12,32 +12,54 @@ export function kanjiAtPoint(target: Element,x:number,y:number): string|null {
 	const noneditable=target.closest('[contenteditable="false"]');
 	if(noneditable && scope.contains(noneditable) && !target.closest('ruby,.custom-furigana-editor-auto'))return null;
 	const doc=target.ownerDocument;
-	const custom=doc as Document & {caretPositionFromPoint?: (x:number,y:number)=>{offsetNode:Node,offset:number}|null;caretRangeFromPoint?: (x:number,y:number)=>Range|null};
+	// Use the standards-based caret API where available. On older WebKit,
+	// geometrically narrow the text ranges instead of relying on the
+	// deprecated caretRangeFromPoint API.
+	const custom=doc as Document & {caretPositionFromPoint?: (x:number,y:number)=>{offsetNode:Node,offset:number}|null};
 	const caret=custom.caretPositionFromPoint?.(x,y);
-	const range=caret ? null : custom.caretRangeFromPoint?.(x,y);
-	const node=caret?.offsetNode??range?.startContainer;
-	const offset=caret?.offset??range?.startOffset??0;
-	function charAt(text:Text, near?:number):string|null {
-		if (!scope!.contains(text) || text.parentElement?.closest(EXCLUDED)) return null;
+	function charAt(text:Text,near?:number):string|null {
+		if(!scope!.contains(text)||text.parentElement?.closest(EXCLUDED)||!/\p{Script=Han}/u.test(text.data))return null;
 		const value=text.data;
-		let pos=0;
-		for (const ch of value) {
-			const end=pos+ch.length;
-			if (isKanji(ch) && (near===undefined || Math.abs(pos-near)<=2)) {
-				const r=doc.createRange();r.setStart(text,pos);r.setEnd(text,end);
-				if ([...Array.from(r.getClientRects())].some(rect=>pointInside(rect,x,y))) return ch;
+		const range=doc.createRange();
+		const contains=(start:number,end:number)=>{
+			range.setStart(text,start);range.setEnd(text,end);
+			return Array.from(range.getClientRects()).some(rect=>pointInside(rect,x,y));
+		};
+		// UTF-16 offsets must never bisect an astral kanji.
+		const boundary=(offset:number)=>offset>0&&offset<value.length&&
+			value.charCodeAt(offset)>=0xdc00&&value.charCodeAt(offset)<=0xdfff?offset-1:offset;
+		const search=(start:number,end:number):string|null=>{
+			if(start>=end||!contains(start,end))return null;
+			if(end-start<=16){
+				let pos=start;
+				for(const ch of value.slice(start,end)){
+					const next=pos+ch.length;
+					if(isKanji(ch)&&contains(pos,next))return ch;
+					pos=next;
+				}
+				return null;
 			}
-			pos=end;
+			const mid=boundary(start+Math.floor((end-start)/2));
+			return search(start,mid)??search(mid,end);
+		};
+		if(near!==undefined){
+			const start=boundary(Math.max(0,near-3));
+			const end=Math.min(value.length,near+4);
+			const result=search(start,boundary(end)===end?end:Math.min(value.length,end+1));
+			if(result)return result;
 		}
-		return null;
+		return search(0,value.length);
 	}
-	if(node?.nodeType===3) { const ch=charAt(node as Text,offset); if(ch)return ch; }
-	// CodeMirror replacement widgets and ruby often return an element rather than
-	// a text caret. Search only the hit inline container, never the full document.
+	if(caret?.offsetNode.nodeType===3){
+		const hit=charAt(caret.offsetNode as Text,caret.offset);
+		if(hit)return hit;
+	}
 	const inline=target.closest('ruby,.custom-furigana-editor-auto')??target;
-	if((inline.textContent?.length??0)>500) return null;
+	if(inline===scope)return null;
 	const walker=doc.createTreeWalker(inline,4);
-	for(let n=walker.nextNode();n;n=walker.nextNode()) { const ch=charAt(n as Text); if(ch)return ch; }
+	for(let n=walker.nextNode();n;n=walker.nextNode()){
+		const hit=charAt(n as Text);if(hit)return hit;
+	}
 	return null;
 }
 type Pending={id:number,x:number,y:number,ch:string,target:Element,timer:number,started:number};

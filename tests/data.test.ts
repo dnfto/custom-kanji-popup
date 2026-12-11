@@ -4,6 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { componentCharacters, isKanji, shardIndex, vocabularyFor, relatedGroups, safeImagePaths, preferredDatasetPath, Dataset, type InfoDataset, type VocabShard, type StrokeDiagram } from '../src/data';
 import { movedTooFar } from '../src/gesture';
 import { resolveLanguage, translator, translatePos } from '../src/i18n';
+import { normalizeSettings, copySettings } from '../src/settings';
 const read=<T>(name:string):T=>JSON.parse(gunzipSync(readFileSync(`dataset/${name}.json.gz`)).toString());
 const fixture: VocabShard = {
  records:[['漢字','かんじ','한자','','명사','k',[]],['漢語','かんご','한자어','','명사','n',[]],['漢文','かんぶん','한문','','명사','b',[]]],
@@ -83,4 +84,16 @@ if(existsSync('public-data/info.json.gz')){
  assert.ok(shard.examples.some(group=>group[1].some(e=>Array.isArray(e)&&e[2])));
  assert.ok(shard.records.every(r=>r[5]==='open'),'no personal dictionary source records');
 }
+const normalized=normalizeSettings({language:'ja',hold:999,width:0,speed:NaN,numbers:false,repeat:true,drawings:{漢:[{width:4,points:[[.1,.2],[.3,.4],[Infinity,.5]]}],bad:[]}});
+assert.equal(normalized.language,'ja');
+assert.equal(normalized.hold,800);
+assert.equal(normalized.width,1);
+assert.equal(normalized.speed,5);
+assert.equal(normalized.numbers,false);
+assert.deepEqual(normalized.drawings['漢'][0].points,[[.1,.2],[.3,.4]]);
+const copied=copySettings(normalized);
+copied.drawings['漢'][0].points[0][0]=.9;
+assert.equal(normalized.drawings['漢'][0].points[0][0],.1);
+assert.equal(normalizeSettings(null).language,'auto');
+assert.equal(normalizeSettings({language:42,drawings:'invalid'}).language,'auto');
 console.log('Search, locale, private priority, image customization, public dataset and attributed examples: passed');

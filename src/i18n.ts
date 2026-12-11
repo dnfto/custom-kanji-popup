@@ -75,7 +75,7 @@ export function resolveLanguage(preference: LanguagePreference, appLanguage: str
 export type Translator = (key: Key, params?: Record<string, string | number>) => string;
 export function translator(language: Language): Translator {
 	const messages = {ko,en,ja}[language];
-	return (key,params={}) => messages[key].replace(/\{(\w+)\}/g,(_match,name)=>String(params[name]??''));
+	return (key,params={}) => messages[key].replace(/\{(\w+)\}/g,(_match:string,name:string)=>String(params[name]??''));
 }
 const pos: Record<string,[string,string]> = {
 	'명사':['Noun','名詞'], '동사':['Verb','動詞'], '형용사':['Adjective','形容詞'], '부사':['Adverb','副詞'],

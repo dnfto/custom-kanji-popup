@@ -36,7 +36,9 @@
 .ckp-board svg { pointer-events:none; padding:8%; }
 .ckp-board canvas { touch-action:none; cursor:crosshair; }
 .ckp-board svg path { stroke:var(--text-muted); opacity:.4; }
-.ckp-board svg path.ckp-stroke-active { stroke:var(--text-accent); opacity:1; }
+.ckp-board svg path.ckp-stroke-ready { stroke:var(--text-accent); opacity:1; stroke-dasharray:1; stroke-dashoffset:1; transition:none; }
+.ckp-board svg path.ckp-stroke-active { stroke-dashoffset:0; transition:stroke-dashoffset var(--ckp-stroke-duration,400ms) linear; }
+.ckp-hide-stroke-numbers .ckp-stroke-number { display:none; }
 .ckp-stroke-number { font:8px var(--font-interface); fill:var(--text-muted); }
 .ckp-guide-glyph { fill:var(--text-muted); opacity:.4; }
 .ckp-practice-controls { display:flex; flex-direction:column; gap:12px; min-width:0; }
@@ -72,7 +74,7 @@
 .ckp-more { display:block;width:calc(100% - 20px);margin:10px auto;min-height:36px; }
 .ckp-more[hidden] { display:none; }
 @media (max-width:520px) {
-  .ckp-modal.modal { width:calc(100vw - 20px);height:90vh;max-height:90vh;height:90dvh;max-height:90dvh;padding:14px; }
+  .ckp-modal.modal { width:calc(100vw - 20px);height:90vh;max-height:90vh;padding:14px; }
   .ckp-glyph { width:62px;height:62px;font-size:44px; }
   .ckp-practice { grid-template-columns:minmax(0,1fr); }
   .ckp-board { width:min(100%,280px);margin:auto; }
@@ -89,3 +91,7 @@
 .ckp-example-credit { font-size:var(--font-ui-smaller); color:var(--text-muted); }
 .ckp-example-credit a { color:var(--text-muted); }
 .ckp-source-links { font-size:var(--font-ui-small); line-height:1.8; }
+
+@supports (height:90dvh) {
+  @media (max-width:520px) { .ckp-modal.modal { height:90dvh; max-height:90dvh; } }
+}
