@@ -225,7 +225,7 @@ class PopupSettings extends PluginSettingTab {
 	constructor(private plugin:KanjiPopupPlugin){super(plugin.app,plugin);}
 	getSettingDefinitions():SettingDefinitionItem[]{
 		const t=this.plugin.t.bind(this.plugin);
-		const sources=this.containerEl.ownerDocument.createDocumentFragment();
+		const sources=createFragment();
 		sources.append(t('sourceDesc'));
 		for(const [name,url] of [
 			['JMdict / KANJIDIC2 / KRADFILE · EDRDG (CC BY-SA 4.0)','https://www.edrdg.org/edrdg/licence.html'],
@@ -233,9 +233,8 @@ class PopupSettings extends PluginSettingTab {
 			['Korean Wiktionary (CC BY-SA 4.0)','https://ko.wiktionary.org/'],
 			['Tanaka Corpus / Tatoeba (CC BY)','https://www.edrdg.org/wiki/Tanaka_Corpus.html']
 		]){
-			const row=this.containerEl.ownerDocument.createElement('div');
+			const row=sources.createDiv();
 			row.createEl('a',{text:name,href:url,attr:{target:'_blank',rel:'noopener noreferrer'}});
-			sources.append(row);
 		}
 		return [
 			{name:t('info'),desc:t('help')},

@@ -30,7 +30,7 @@ export function relatedGroups(data: InfoDataset, ch: string): { component: strin
 export function safeImagePaths(value: unknown): string[] {
 	const list:unknown[]=Array.isArray(value)?value as unknown[]:typeof value==='string'?[value]:[];
 	return [...new Set(list.filter((p):p is string=>typeof p==='string'&&p.length>0&&p.length<=500&&
-		!p.startsWith('/')&&!/[\\:?#%\x00-\x1f]/.test(p)&&p.split('/').every(part=>part&&part!=='.'&&part!=='..')&&
+		!p.startsWith('/')&&!/[\\:?#%]/.test(p)&&![...p].some(ch=>ch.charCodeAt(0)<32)&&p.split('/').every(part=>part&&part!=='.'&&part!=='..')&&
 		/\.(?:png|jpe?g|webp|gif|avif)$/i.test(p)))];
 }
 export function preferredDatasetPath(dir:string,name:string,privateExists:boolean):string {
