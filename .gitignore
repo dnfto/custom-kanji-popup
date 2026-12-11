@@ -1,0 +1,10 @@
+node_modules/
+dataset/
+main.js
+data.json
+.DS_Store
+public-data/
+public-input/
+images/
+image-overrides.json
+*.zip

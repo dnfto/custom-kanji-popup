@@ -1,0 +1,15 @@
+{
+  "name": "custom-kanji-popup",
+  "version": "1.2.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/run.mjs",
+    "import-data": "python3 scripts/import-anki.py"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "obsidian": "^1.14.4",
+    "typescript": "^5.8.2"
+  }
+}
