@@ -300,6 +300,6 @@ export default class KanjiPopupPlugin extends Plugin {
 		this.scheduleSave();
 	}
 	scheduleSave(){if(this.saveTimer!==undefined)window.clearTimeout(this.saveTimer);this.saveTimer=window.setTimeout(()=>{this.saveTimer=undefined;this.flushSave();},300);}
-	private flushSave(){const snapshot=copySettings(this.settings);this.saveTail=this.saveTail.then(()=>this.saveData(snapshot)).catch(error=>{console.warn('Custom Kanji Popup: settings save failed',error);});}
+	private flushSave(){const snapshot=copySettings(this.settings);this.saveTail=this.saveTail.then(()=>this.saveData(snapshot)).catch(error=>{console.warn('Kanji Popup: settings save failed',error);});}
 	onunload(){this.modal?.close();this.dataset?.destroy();for(const gesture of this.gestures.values())gesture.destroy();this.gestures.clear();if(this.saveTimer!==undefined){window.clearTimeout(this.saveTimer);this.flushSave();}}
 }

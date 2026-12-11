@@ -92,7 +92,7 @@ export class Dataset {
 				if(!await adapter.exists(file))return {};
 				const value:unknown=JSON.parse(await adapter.read(file));
 				return isObject(value)?value:{};
-			}catch(error){console.warn('Custom Kanji Popup: could not read image overrides',error);return {};}
+			}catch(error){console.warn('Kanji Popup: could not read image overrides',error);return {};}
 		})();
 	}
 	async imagePaths(ch:string,info?:KanjiInfo):Promise<string[]> {

@@ -1,4 +1,4 @@
-# Custom Kanji Popup
+# Kanji Popup
 
 An Obsidian plugin for studying Japanese kanji on desktop and mobile.
 
@@ -10,9 +10,13 @@ An Obsidian plugin for studying Japanese kanji on desktop and mobile.
 
 ## Installation
 
-Download the [complete offline plugin ZIP](https://github.com/dnfto/obsidian-kanji-popup/releases/download/data-20261208/custom-kanji-popup-1.2.3.zip) from the public data release and extract its `custom-kanji-popup/` directory into the vault's `.obsidian/plugins/` folder, then enable Custom Kanji Popup. This includes the public dictionary for offline use.
+Download the [complete offline plugin ZIP](https://github.com/dnfto/obsidian-kanji-popup/releases/download/data-20261208/kanji-popup-2.0.0.zip) from the public data release and extract its `kanji-popup/` directory into the vault's `.obsidian/plugins/` folder, then enable Kanji Popup. This includes the public dictionary for offline use.
 
 The standalone `main.js`, `manifest.json` and `styles.css` files also work: missing public dictionary shards are downloaded from this repository on demand and checksum-verified. Existing local personal data and practice settings are preserved by updates.
+
+## Migrating an existing installation
+
+Disable the previous installation before installing this release. Copy its local `dataset/`, `data.json`, `image-overrides.json`, `images/`, and `public-data/` (when present) into the new `kanji-popup/` folder to keep personal data, settings and cached dictionaries. Enable only Kanji Popup.
 
 ## Optional local customization
 

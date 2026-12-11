@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0
+
+- Rename the plugin to Kanji Popup and align its identifier and installation folder.
+- Existing local installations can move their personal dataset and settings to the new plugin folder; earlier releases retain their original identifier.
+
 ## 1.2.3
 
 - Keep the popup inside narrow and short viewports, with consistent dimensions across tabs.
