@@ -1,14 +1,17 @@
 /* Integrates with the active Obsidian theme (including Custom Theme). */
 .ckp-press-candidate { -webkit-touch-callout: none; }
+.ckp-modal-container.modal-container { display:flex; align-items:center; justify-content:center; padding:0; }
 .ckp-modal.modal {
-  width: min(640px, calc(100vw - 32px));
+  position:relative; inset:auto; margin:0; min-width:0; min-height:0;
+  width: min(640px, 94vw);
+  max-width: 94vw;
   height: min(86vh, 820px);
   max-height: min(86vh, 820px);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 20px;
+  padding: clamp(6px, 3vw, 20px);
 }
 .ckp-modal .modal-content { margin-top:0; min-height:0; flex:1; display:flex; flex-direction:column; overflow:hidden; }
 .ckp-modal .ckp-history, .ckp-modal .ckp-title, .ckp-modal .ckp-tabs { flex-shrink:0; }
@@ -17,12 +20,12 @@
 .ckp-muted { color:var(--text-muted); font-size:var(--font-ui-small); }
 .ckp-title { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
 .ckp-glyph { flex:none; display:grid; place-items:center; width:76px; height:76px; border:1px solid var(--background-modifier-border); border-radius:var(--radius-m, 10px); background:var(--background-secondary); font-size:52px; line-height:1; color:var(--text-normal); font-family: var(--font-text); }
-.ckp-title-text { min-width:0; }
+.ckp-title-text { min-width:0; overflow-wrap:anywhere; }
 .ckp-title-text h2 { margin:0 0 6px; font-size:var(--font-ui-large); font-weight:600; }
-.ckp-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; background:var(--background-secondary); border:1px solid var(--background-modifier-border); border-radius:var(--radius-m, 8px); margin-bottom:16px; }
-.ckp-tabs button { box-shadow:none; background:transparent; color:var(--text-muted); min-height:36px; white-space:nowrap; }
+.ckp-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:4px; background:var(--background-secondary); border:1px solid var(--background-modifier-border); border-radius:var(--radius-m, 8px); margin-bottom:16px; }
+.ckp-tabs button { box-shadow:none; background:transparent; color:var(--text-muted); min-height:36px; min-width:0; white-space:normal; overflow-wrap:anywhere; }
 .ckp-tabs button[aria-selected="true"] { background:var(--interactive-accent); color:var(--text-on-accent); font-weight:600; }
-.ckp-panel { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-right:4px; }
+.ckp-panel { flex:1; min-width:0; min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; padding-right:4px; }
 .ckp-facts { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; margin-bottom:16px; }
 .ckp-fact { display:flex; flex-direction:column; gap:3px; padding:9px 0; border-bottom:1px solid var(--background-modifier-border); min-width:0; overflow-wrap:anywhere; }
 .ckp-fact-label { color:var(--text-muted); font-size:var(--font-ui-smaller); }
@@ -74,7 +77,7 @@
 .ckp-more { display:block;width:calc(100% - 20px);margin:10px auto;min-height:36px; }
 .ckp-more[hidden] { display:none; }
 @media (max-width:520px) {
-  .ckp-modal.modal { width:calc(100vw - 20px);height:90vh;max-height:90vh;padding:14px; }
+  .ckp-modal.modal { width:94vw;height:90vh;max-height:90vh;padding:clamp(6px, 3vw, 14px); }
   .ckp-glyph { width:62px;height:62px;font-size:44px; }
   .ckp-practice { grid-template-columns:minmax(0,1fr); }
   .ckp-board { width:min(100%,280px);margin:auto; }
@@ -92,6 +95,16 @@
 .ckp-example-credit a { color:var(--text-muted); }
 .ckp-source-links { font-size:var(--font-ui-small); line-height:1.8; }
 
-@supports (height:90dvh) {
+
+@supports (height: 1dvh) {
+  .ckp-modal.modal { height:min(86dvh, 820px); max-height:86dvh; }
   @media (max-width:520px) { .ckp-modal.modal { height:90dvh; max-height:90dvh; } }
+}
+@media (max-height: 450px) {
+  .ckp-modal .modal-content { overflow-y:auto; }
+  .ckp-history { margin-bottom:4px; }
+  .ckp-title { margin-bottom:6px; gap:8px; }
+  .ckp-glyph { width:40px; height:40px; font-size:30px; }
+  .ckp-tabs { margin-bottom:6px; }
+  .ckp-panel { flex:1 0 100px; }
 }

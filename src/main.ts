@@ -27,6 +27,7 @@ class KanjiPopup extends Modal {
 	onOpen(){
 		this.closed=false;
 		this.modalEl.addClass('ckp-modal');
+		this.containerEl.addClass('ckp-modal-container');
 		const root=this.contentEl;root.empty();
 		this.nav=root.createDiv({cls:'ckp-history'});
 		this.title=root.createDiv({cls:'ckp-title'});
@@ -107,10 +108,9 @@ class KanjiPopup extends Modal {
 				const body=details.createDiv({cls:'ckp-images'});
 				for(const group of groups){
 					if(!group.paths.length)continue;
-					body.createDiv({cls:'ckp-muted',text:group.ch});
 					for(const path of group.paths){
 						const image=body.createEl('img',{attr:{src:this.plugin.dataset.imageResource(path),alt:`${this.t('imageAlt')} ${group.ch}`,loading:'lazy'}});
-						image.addEventListener('error',()=>{image.remove();});
+						image.addEventListener('error',()=>{image.remove();if(!body.querySelector('img'))details.remove();});
 					}
 				}
 			});

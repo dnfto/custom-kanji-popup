@@ -97,7 +97,10 @@ export class Dataset {
 	}
 	async imagePaths(ch:string,info?:KanjiInfo):Promise<string[]> {
 		const custom=await this.overrides();
-		return safeImagePaths(Object.prototype.hasOwnProperty.call(custom,ch)?custom[ch]:info?.image);
+		const paths=safeImagePaths(Object.prototype.hasOwnProperty.call(custom,ch)?custom[ch]:info?.image);
+		const adapter=this.plugin.app.vault.adapter;
+		const available=await Promise.all(paths.map(async path=>await adapter.exists(`${this.plugin.manifest.dir}/${path}`)));
+		return paths.filter((_,index)=>available[index]);
 	}
 	imageResource(path:string):string {
 		if(!safeImagePaths(path).length)throw new Error('Invalid image path');

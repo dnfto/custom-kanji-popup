@@ -51,9 +51,9 @@ const {gzipSync}=await import('node:zlib');
 function adapterDataset(hasPrivate:boolean){
  const reads:string[]=[];
  const adapter={
-  exists:async(path:string)=>path.endsWith('image-overrides.json')||path.includes('/public-data/')||(hasPrivate&&path.includes('/dataset/')),
+  exists:async(path:string)=>path.endsWith('image-overrides.json')||path==='plugin/images/custom.png'||path.includes('/public-data/')||(hasPrivate&&path.includes('/dataset/')),
   readBinary:async(path:string)=>{reads.push(path);const bytes=gzipSync(JSON.stringify(path.includes('/dataset/')?privateInfo:publicInfo));return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);},
-  read:async()=>JSON.stringify({字:['images/custom.png']}),
+  read:async()=>JSON.stringify({字:['images/custom.png','images/missing.png']}),
   getResourcePath:(path:string)=>'app://'+path,
  };
  return {dataset:new Dataset({manifest:{dir:'plugin'},app:{vault:{adapter}}} as never),reads};

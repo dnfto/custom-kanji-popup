@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.3
+
+- Keep the popup inside narrow and short viewports, with consistent dimensions across tabs.
+- Show photo sections only when local image files exist, and remove redundant character labels from expanded photos.
+
 ## 1.2.2
 
 - Update dictionary downloads and offline installation links to the renamed `dnfto/obsidian-kanji-popup` repository. Preserve the existing plugin ID, settings and local data.
